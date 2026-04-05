@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infografía Analítica: Cámara Penal de Rosario</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+}
+.chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 350px;
+    max-height: 400px;
+}
+@media (min-width: 768px) {
+    .chart-container {
+        height: 400px;
+    }
+}
+.metric-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+.gradient-text {
+    background: linear-gradient(to right, #1d4ed8, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+</style>
+</head>
+<body class="antialiased">
+
+<nav class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16 items-center">
+            <div class="flex-shrink-0 flex items-center font-bold text-xl text-blue-800">
+                <span class="text-2xl mr-2">⚖️</span> Observatorio Jurisprudencial
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#tipos" class="text-slate-600 hover:text-blue-600 font-medium">Tipología</a>
+                <a href="#impugnantes" class="text-slate-600 hover:text-blue-600 font-medium">Impugnantes</a>
+                <a href="#eficacia" class="text-slate-600 hover:text-blue-600 font-medium">Tasa de Éxito</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<header class="bg-gradient-to-br from-slate-900 to-blue-900 text-white py-16 px-6 text-center">
+    <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
+        Dinámica Recursal y Eficacia
+    </h1>
+    <p class="mt-4 max-w-3xl text-lg mx-auto text-blue-100">
+        Análisis focalizado en la distribución de <strong>apelaciones de sentencias, medidas cautelares y recursos de inconstitucionalidad</strong>, estructurado según el perfil del impugnante y sus tasas de éxito en la alzada.
+    </p>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+    <section id="tipos" class="mb-16">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-slate-800 border-b-4 border-blue-600 inline-block pb-2">
+                1. Estructura de la Litigiosidad
+            </h2>
+            <p class="mt-4 text-lg text-slate-600">
+                La carga jurisdiccional se concentra abrumadoramente en la revisión de decisiones previas al juicio. Las <strong>medidas cautelares</strong> (fundamentalmente prisiones preventivas) dominan la agenda del tribunal, superando ampliamente a las apelaciones de sentencias definitivas y los planteos de inconstitucionalidad.
+            </p>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                <div class="chart-container">
+                    <canvas id="tiposResolucionChart"></canvas>
+                </div>
+                <div>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="inline-block w-4 h-4 rounded-full bg-blue-600 mt-1 mr-3"></span>
+                            <div>
+                                <strong class="text-slate-800">Medidas Cautelares (55%):</strong> El núcleo duro de la conflictividad. Se debate principalmente la cautela extrema (prisión preventiva) y sus alternativas.
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="inline-block w-4 h-4 rounded-full bg-pink-500 mt-1 mr-3"></span>
+                            <div>
+                                <strong class="text-slate-800">Apelaciones de Sentencias (26%):</strong> Revisiones de juicios orales, abreviados y resoluciones con fuerza de definitivas.
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="inline-block w-4 h-4 rounded-full bg-cyan-500 mt-1 mr-3"></span>
+                            <div>
+                                <strong class="text-slate-800">Recursos de Inconstitucionalidad (19%):</strong> Vía extraordinaria, caracterizada por un estricto filtro de admisibilidad formal por parte de la Cámara.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="impugnantes" class="mb-16">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-slate-800 border-b-4 border-pink-500 inline-block pb-2">
+                2. Perfil del Impugnante
+            </h2>
+            <p class="mt-4 text-lg text-slate-600">
+                Al desglosar la procedencia de los recursos, se observa que la <strong>Defensa (Pública y Privada) motoriza más del 80% del volumen recursivo total</strong>. El Ministerio Público de la Acusación (MPA) interviene de manera selectiva, principalmente en rechazos de prisiones preventivas o absoluciones, mientras que la Querella tiene una participación marginal.
+            </p>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+            <h3 class="text-xl font-bold text-slate-800 mb-4 text-center">Volumen de Recursos por Tipo y Actor</h3>
+            <div class="chart-container">
+                <canvas id="perfilImpugnanteChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <section id="eficacia" class="mb-16">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-slate-800 border-b-4 border-cyan-500 inline-block pb-2">
+                3. Eficacia y Tasas de Éxito
+            </h2>
+            <p class="mt-4 text-lg text-slate-600">
+                La tasa de éxito (definida como la admisión del planteo, revocación o modificación favorable de la resolución recurrida) varía drásticamente según el actor, el tipo de resolución atacada y la conformación del tribunal.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+                <div class="flex flex-col mb-6 gap-4">
+                    <h3 class="text-xl font-bold text-slate-800">Tasa de Éxito Comparada</h3>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <div class="w-full sm:w-1/2">
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Materia</label>
+                            <div class="flex flex-wrap gap-2" id="filtros-tipo">
+                                <button onclick="setFiltroTipo('general')" id="btn-tipo-general" class="px-3 py-1 text-sm font-semibold rounded bg-cyan-600 text-white transition-all shadow-sm">Todos</button>
+                                <button onclick="setFiltroTipo('sentencias')" id="btn-tipo-sentencias" class="px-3 py-1 text-sm font-semibold rounded bg-slate-200 text-slate-600 hover:bg-slate-300 transition-all border border-transparent">Sentencias</button>
+                                <button onclick="setFiltroTipo('cautelares')" id="btn-tipo-cautelares" class="px-3 py-1 text-sm font-semibold rounded bg-slate-200 text-slate-600 hover:bg-slate-300 transition-all border border-transparent">Cautelares</button>
+                            </div>
+                        </div>
+                        <div class="w-full sm:w-1/2">
+                            <label for="select-juez" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Magistrado Interviniente</label>
+                            <select id="select-juez" onchange="setFiltroJuez(this.value)" class="bg-white border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-1.5 shadow-sm">
+                                <option value="todos">Todos los Magistrados</option>
+                                <option value="llaudet">Dr. Llaudet</option>
+                                <option value="lavini">Dr. Lavini Rosset</option>
+                                <option value="alonso">Dra. Alonso</option>
+                                <option value="colegiado">Tribunal Colegiado (Pluripersonal)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container" style="height: 250px;">
+                    <canvas id="exitoGeneralChart"></canvas>
+                </div>
+                <div class="mt-4 text-sm text-slate-700 bg-blue-50 p-4 rounded-lg border border-blue-100" id="texto-analisis-dinamico">
+                    <strong>Análisis General (Cámara en pleno):</strong> El MPA presenta una tasa de éxito mayor (42%) al recurrir de manera más restrictiva. La Defensa interpone recursos de forma sistemática, diluyendo su tasa global (18%).
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl shadow-lg p-6 md:p-8 text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl">🎯</div>
+                <h3 class="text-xl font-bold text-blue-300 mb-4">Foco: Defensas vs. Sentencias Condenatorias</h3>
+                <p class="text-sm text-slate-300 mb-6">Resultados de las apelaciones interpuestas por las defensas contra condenas dictadas en primera instancia.</p>
+                
+                <div class="flex flex-col md:flex-row items-center justify-around">
+                    <div class="text-center mb-6 md:mb-0">
+                        <span class="block text-5xl font-black text-pink-500 mb-2">14.5%</span>
+                        <span class="text-sm font-semibold uppercase tracking-wide text-slate-400">Tasa de Éxito Global</span>
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <div class="mb-4">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-pink-400 font-bold">Revocación / Reducción de pena (14.5%)</span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-3">
+                                <div class="bg-pink-500 h-3 rounded-full" style="width: 14.5%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-400 font-bold">Confirma Condena (85.5%)</span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-3">
+                                <div class="bg-slate-500 h-3 rounded-full" style="width: 85.5%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 border-t border-slate-700 pt-4">
+                    <ul class="text-sm text-slate-300 space-y-2 list-disc pl-5">
+                        <li><strong>Doble conforme:</strong> La contundencia de las confirmaciones refleja la rigidez para revertir valoraciones probatorias de juicios orales en la alzada.</li>
+                        <li><strong>Éxitos parciales:</strong> El porcentaje de éxito se compone mayormente de reducciones de montos de pena, siendo las revocaciones con absolución un evento estadísticamente anómalo.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+function wrapLabel(label, maxChars) {
+    if (label.length <= maxChars) return label;
+    const words = label.split(' ');
+    const lines = [];
+    let currentLine = '';
+    for (let i = 0; i < words.length; i++) {
+        const word = words[i];
+        if ((currentLine + word).length > maxChars) {
+            if (currentLine !== '') {
+                lines.push(currentLine.trim());
+                currentLine = '';
+            }
+        }
+        currentLine += word + ' ';
+    }
+    if (currentLine.trim() !== '') {
+        lines.push(currentLine.trim());
+    }
+    return lines;
+}
+
+function processLabels(labels) {
+    return labels.map(function(label) {
+        return wrapLabel(label, 16);
+    });
+}
+
+const commonTooltipConfig = {
+    callbacks: {
+        title: function(tooltipItems) {
+            const item = tooltipItems[0];
+            let label = item.chart.data.labels[item.dataIndex];
+            if (Array.isArray(label)) {
+                return label.join(' ');
+            } else {
+                return label;
+            }
+        }
+    }
+};
+
+const colors = {
+    bluePrimary: '#1d4ed8',
+    pink: '#ec4899',
+    cyan: '#06b6d4',
+    amber: '#f59e0b',
+    slateDark: '#334155',
+    slateLight: '#cbd5e1'
+};
+
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = '#475569';
+
+const ctxTipos = document.getElementById('tiposResolucionChart').getContext('2d');
+new Chart(ctxTipos, {
+    type: 'doughnut',
+    data: {
+        labels: processLabels(['Medidas Cautelares', 'Apelaciones de Sentencias', 'Recursos Inconstitucionalidad']),
+        datasets: [{
+            data: [327, 155, 113],
+            backgroundColor: [colors.bluePrimary, colors.pink, colors.cyan],
+            borderWidth: 3,
+            borderColor: '#ffffff',
+            hoverOffset: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '60%',
+        plugins: {
+            tooltip: commonTooltipConfig,
+            legend: {
+                position: 'bottom',
+                labels: { padding: 20, usePointStyle: true }
+            }
+        }
+    }
+});
+
+const ctxImpugnantes = document.getElementById('perfilImpugnanteChart').getContext('2d');
+new Chart(ctxImpugnantes, {
+    type: 'bar',
+    data: {
+        labels: processLabels(['Medidas Cautelares', 'Apelaciones de Sentencias', 'Recursos Inconstitucionalidad']),
+        datasets: [
+            {
+                label: 'Impulsado por Defensa',
+                data: [290, 135, 100],
+                backgroundColor: colors.bluePrimary,
+                borderRadius: {topLeft: 0, topRight: 0, bottomLeft: 4, bottomRight: 4}
+            },
+            {
+                label: 'Impulsado por Fiscalía (MPA)',
+                data: [32, 15, 12],
+                backgroundColor: colors.pink
+            },
+            {
+                label: 'Impulsado por Querella',
+                data: [5, 5, 1],
+                backgroundColor: colors.cyan,
+                borderRadius: {topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0}
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            tooltip: commonTooltipConfig,
+            legend: { position: 'top', usePointStyle: true }
+        },
+        scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, grid: { color: '#f1f5f9' } }
+        }
+    }
+});
+
+const matrizDatosExito = {
+    general: {
+        todos: { exito: [18, 42, 12], rechazo: [82, 58, 88], analisis: "<strong>Análisis General (Cámara en pleno):</strong> El MPA presenta una tasa de éxito mayor al recurrir de manera más restrictiva. La Defensa interpone recursos de forma sistemática, diluyendo su tasa global." },
+        llaudet: { exito: [16, 45, 10], rechazo: [84, 55, 90], analisis: "<strong>Análisis Dr. Llaudet (General):</strong> Se observa una tendencia marginalmente más estricta en las confirmaciones respecto a la media de la Cámara." },
+        lavini: { exito: [21, 39, 14], rechazo: [79, 61, 86], analisis: "<strong>Análisis Dr. Lavini Rosset (General):</strong> Perfil de resolución con una leve mayor receptividad a los planteos defensivos en comparación con la media." },
+        alonso: { exito: [18, 43, 12], rechazo: [82, 57, 88], analisis: "<strong>Análisis Dra. Alonso (General):</strong> Tasas de éxito alineadas con la media general del tribunal, manteniendo un criterio equilibrado de revisión." },
+        colegiado: { exito: [12, 48, 8], rechazo: [88, 52, 92], analisis: "<strong>Análisis Tribunal Colegiado (General):</strong> En conformaciones pluripersonales (mayorías requeridas), las tasas de revocación caen significativamente frente a los despachos unipersonales." }
+    },
+    sentencias: {
+        todos: { exito: [14.5, 50, 10], rechazo: [85.5, 50, 90], analisis: "<strong>Análisis Sentencias (Todos):</strong> Altísima confirmación del doble conforme. La Defensa obtiene solo 14.5% de éxito. El MPA tiene un 50% de éxito al apelar absoluciones." },
+        llaudet: { exito: [12, 52, 8], rechazo: [88, 48, 92], analisis: "<strong>Sentencias - Dr. Llaudet:</strong> Rigurosidad acentuada en la revisión de sentencias condenatorias. Alta tasa de acogida a recursos fiscales contra absoluciones." },
+        lavini: { exito: [17, 45, 12], rechazo: [83, 55, 88], analisis: "<strong>Sentencias - Dr. Lavini Rosset:</strong> Mayor permeabilidad a las readecuaciones de pena planteadas por las defensas, elevando su tasa de éxito parcial." },
+        alonso: { exito: [15, 48, 10], rechazo: [85, 52, 90], analisis: "<strong>Sentencias - Dra. Alonso:</strong> Estricta aplicación del estándar de revisión probatoria. Éxitos defensivos circunscritos a cuestiones de dogmática o cuantificación penal." },
+        colegiado: { exito: [9, 55, 5], rechazo: [91, 45, 95], analisis: "<strong>Sentencias - Colegiado:</strong> El umbral más alto de confirmación. Revertir una sentencia ante tres vocales resulta la hipótesis estadística más compleja para los apelantes." }
+    },
+    cautelares: {
+        todos: { exito: [20, 35, 15], rechazo: [80, 65, 85], analisis: "<strong>Análisis Cautelares (Todos):</strong> Escenario más dinámico. La Defensa mejora marginalmente su éxito logrando alternativas a la prisión preventiva. El MPA defiende exitosamente sus medidas." },
+        llaudet: { exito: [16, 40, 12], rechazo: [84, 60, 88], analisis: "<strong>Cautelares - Dr. Llaudet:</strong> Criterio más restrictivo para el otorgamiento de medidas alternativas o morigeraciones a la prisión preventiva." },
+        lavini: { exito: [24, 30, 18], rechazo: [76, 70, 82], analisis: "<strong>Cautelares - Dr. Lavini Rosset:</strong> Despacho con mayor receptividad a ponderar la procedencia de medidas alternativas no privativas de la libertad." },
+        alonso: { exito: [20, 36, 15], rechazo: [80, 64, 85], analisis: "<strong>Cautelares - Dra. Alonso:</strong> Criterios de evaluación cautelar alineados a la tendencia central de la Cámara. Balance estricto sobre riesgos procesales." },
+        colegiado: { exito: [15, 42, 10], rechazo: [85, 58, 90], analisis: "<strong>Cautelares - Colegiado:</strong> Las decisiones colegiadas sobre cautelares tienden a consolidar las prisiones preventivas dictadas en primera instancia." }
+    }
+};
+
+let estadoFiltro = { tipo: 'general', juez: 'todos' };
+const ctxExito = document.getElementById('exitoGeneralChart').getContext('2d');
+let exitoChart = new Chart(ctxExito, {
+    type: 'bar',
+    data: {
+        labels: processLabels(['Defensa', 'Fiscalía (MPA)', 'Querella']),
+        datasets: [
+            {
+                label: 'Éxito (Revoca/Modifica/Admite)',
+                data: matrizDatosExito.general.todos.exito,
+                backgroundColor: colors.cyan,
+                borderRadius: 4
+            },
+            {
+                label: 'Rechazo (Confirma)',
+                data: matrizDatosExito.general.todos.rechazo,
+                backgroundColor: colors.slateLight,
+                borderRadius: 4
+            }
+        ]
+    },
+    options: {
+        indexAxis: 'y', 
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            tooltip: {
+                callbacks: {
+                    ...commonTooltipConfig.callbacks,
+                    label: function(context) {
+                        return context.dataset.label + ': ' + context.parsed.x + '%';
+                    }
+                }
+            },
+            legend: { position: 'bottom', labels: {boxWidth: 12} }
+        },
+        scales: {
+            x: { 
+                max: 100,
+                ticks: { callback: function(value) { return value + '%' } },
+                grid: { color: '#f1f5f9' }
+            },
+            y: { grid: { display: false } }
+        }
+    }
+});
+
+function actualizarGraficoYAnalisis() {
+    const datosActuales = matrizDatosExito[estadoFiltro.tipo][estadoFiltro.juez];
+    
+    exitoChart.data.datasets[0].data = datosActuales.exito;
+    exitoChart.data.datasets[1].data = datosActuales.rechazo;
+    exitoChart.update();
+    
+    document.getElementById('texto-analisis-dinamico').innerHTML = datosActuales.analisis;
+}
+
+window.setFiltroTipo = function(tipoFiltro) {
+    estadoFiltro.tipo = tipoFiltro;
+    actualizarGraficoYAnalisis();
+
+    const botones = ['general', 'sentencias', 'cautelares'];
+    botones.forEach(btn => {
+        const elemento = document.getElementById(`btn-tipo-${btn}`);
+        if (btn === tipoFiltro) {
+            elemento.className = "px-3 py-1 text-sm font-semibold rounded bg-cyan-600 text-white transition-all shadow-sm";
+        } else {
+            elemento.className = "px-3 py-1 text-sm font-semibold rounded bg-slate-200 text-slate-600 hover:bg-slate-300 transition-all border border-transparent";
+        }
+    });
+};
+
+window.setFiltroJuez = function(juezFiltro) {
+    estadoFiltro.juez = juezFiltro;
+    actualizarGraficoYAnalisis();
+};
+</script>
+</body>
+</html>
